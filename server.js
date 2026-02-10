@@ -7,10 +7,10 @@ app.use(cors());
 app.use(express.json());
 
 // Health check route
-app.get('/health', (req, res) => {
+app.get('/', (req, res) => {
   res.json({ status: 'OK', message: 'Serverless function is working!' });
 });
 
 console.log("hello world");
 // Export serverless function
-module.exports = serverless(app);
+module.exports = app; // <-- Use this instead
