@@ -16,9 +16,9 @@
 // module.exports = app; // <-- Use this instead
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 require('dotenv').config();
 
+// Import DB config (Ensure your db.js handles errors gracefully)
 const { testConnection } = require('./config/db');
 
 // Import routes
@@ -30,7 +30,6 @@ const orderRoutes = require('./routes/orders');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
-const PORT = process.env.PORT || 3001;
 
 // Middleware
 const allowedOrigins = [
@@ -40,26 +39,21 @@ const allowedOrigins = [
   'https://www.sapphirebeauty.pk'
 ];
 
-const corsOptions = {
+app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
-    if (!origin) return callback(null, true);
-    
-    if (allowedOrigins.indexOf(origin) !== -1) {
+    if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      console.log('Blocked origin:', origin);
       callback(new Error('Not allowed by CORS'));
     }
   },
-  credentials: true,
-  optionsSuccessStatus: 200
-};
-app.use(cors(corsOptions));
+  credentials: true
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Test database connection
+// Test database connection (Optional: maybe move this inside a route to avoid startup crashes)
 testConnection();
 
 // API Routes
@@ -75,24 +69,16 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Sapphire Beauty API is running' });
 });
 
-// Serve static files in production
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../dist')));
-  
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../dist/index.html'));
-  });
-}
+// Root route (helps verify the app is live)
+app.get('/', (req, res) => {
+  res.send('Sapphire Beauty Backend is Live');
+});
 
 // Error handling
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).json({ message: 'Something went wrong!' });
+  res.status(500).json({ message: 'Internal Server Error', error: err.message });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`API available at http://localhost:${PORT}/api`);
-});
-
+// IMPORTANT: Do NOT use app.listen()
 module.exports = app;
