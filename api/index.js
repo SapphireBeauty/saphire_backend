@@ -4,6 +4,6 @@
 
 
 const serverless = require('serverless-http');
-const app = require('../server/server'); // path to your Express app
+const app = require('../server'); // imports server.js from parent directory
 
 module.exports = serverless(app);
