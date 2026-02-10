@@ -11,5 +11,6 @@ app.get('/health', (req, res) => {
   res.json({ status: 'OK', message: 'Serverless function is working!' });
 });
 
+console.log("hello world");
 // Export serverless function
 module.exports = serverless(app);
