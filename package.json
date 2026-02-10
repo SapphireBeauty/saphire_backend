@@ -2,12 +2,12 @@
   "name": "sapphire-beauty-server",
   "version": "1.0.0",
   "description": "Sapphire Beauty Server",
-  "main": "app.js",
+  "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "nodemon start.js",
+    "dev": "nodemon server.js",
     "build": "echo 'No build step required'",
-    "start": "node start.js"
+    "start": "node server.js"
   },
   "dependencies": {
     "axios": "^1.13.4",
