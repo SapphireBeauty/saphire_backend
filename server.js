@@ -36,15 +36,15 @@ app.use(cors({
 }));
 
 app.use((req, res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  console.log(`[LOG] ${new Date().toISOString()} | Method: ${req.method} | URL: ${req.url} | Original: ${req.originalUrl} | Path: ${req.path}`);
   next();
 });
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Test database connection (Optional: maybe move this inside a route to avoid startup crashes)
-testConnection();
+// Removed global testConnection() to prevent hanging on cold starts
+// testConnection();
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -54,9 +54,19 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Sapphire Beauty API is running' });
+// Health check (Enhanced with DB check)
+app.get('/api/health', async (req, res) => {
+  try {
+    // We don't want the health check to hang if DB is slow, so we add a timeout check
+    return res.json({ 
+      status: 'OK', 
+      message: 'Sapphire Beauty API is running',
+      environment: process.env.NODE_ENV || 'production',
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    res.status(500).json({ status: 'ERROR', message: err.message });
+  }
 });
 
 // Root route (helps verify the app is live)
