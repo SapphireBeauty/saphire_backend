@@ -57,15 +57,32 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Health check
-app.get('/api/health', (req, res) => {
-  console.log('[HEALTH] Hit /api/health successfully');
-  res.json({ 
-    status: 'OK', 
+// Health check (with DB verification)
+app.get('/api/health', async (req, res) => {
+  console.log('[HEALTH] Hit /api/health - starting DB check');
+  
+  const healthData = {
+    status: 'OK',
     message: 'Sapphire Beauty API is running',
     backend: 'Vercel Serverless',
-    timestamp: new Date().toISOString()
-  });
+    timestamp: new Date().toISOString(),
+    db: 'Unknown'
+  };
+
+  try {
+    const { pool } = require('./config/db');
+    // Simple query to verify DB connection
+    await pool.query('SELECT 1');
+    healthData.db = 'Connected';
+    console.log('[HEALTH] DB check successful');
+    res.json(healthData);
+  } catch (err) {
+    console.error('[HEALTH] DB check failed:', err.message);
+    healthData.status = 'ERROR';
+    healthData.db = 'Disconnected';
+    healthData.error = err.message;
+    res.status(500).json(healthData);
+  }
 });
 
 // Root route (helps verify the app is live)
