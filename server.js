@@ -21,14 +21,17 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5174',
   'https://sapphirebeauty.pk',
-  'https://www.sapphirebeauty.pk'
+  'https://www.sapphirebeauty.pk',
+  'https://sapphirebeauty-backend.vercel.app'
 ];
 
 app.use(cors({
   origin: function (origin, callback) {
+    // allow requests with no origin (like mobile apps or curl requests)
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
+      console.log(`[CORS] Rejected origin: ${origin}`);
       callback(new Error('Not allowed by CORS'));
     }
   },
@@ -36,7 +39,7 @@ app.use(cors({
 }));
 
 app.use((req, res, next) => {
-  console.log(`[LOG] ${new Date().toISOString()} | Method: ${req.method} | URL: ${req.url} | Original: ${req.originalUrl} | Path: ${req.path}`);
+  console.log(`[LOG] ${new Date().toISOString()} | Method: ${req.method} | URL: ${req.url} | Target: ${req.path}`);
   next();
 });
 
@@ -54,19 +57,14 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Health check (Enhanced with DB check)
-app.get('/api/health', async (req, res) => {
-  try {
-    // We don't want the health check to hang if DB is slow, so we add a timeout check
-    return res.json({ 
-      status: 'OK', 
-      message: 'Sapphire Beauty API is running',
-      environment: process.env.NODE_ENV || 'production',
-      timestamp: new Date().toISOString()
-    });
-  } catch (err) {
-    res.status(500).json({ status: 'ERROR', message: err.message });
-  }
+// Health check
+app.get('/api/health', (req, res) => {
+  console.log('[HEALTH] Hit /api/health');
+  res.json({ 
+    status: 'OK', 
+    message: 'Sapphire Beauty API is running',
+    timestamp: new Date().toISOString()
+  });
 });
 
 // Root route (helps verify the app is live)
