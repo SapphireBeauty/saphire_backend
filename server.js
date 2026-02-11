@@ -59,10 +59,11 @@ app.use('/api/admin', adminRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
-  console.log('[HEALTH] Hit /api/health');
+  console.log('[HEALTH] Hit /api/health successfully');
   res.json({ 
     status: 'OK', 
     message: 'Sapphire Beauty API is running',
+    backend: 'Vercel Serverless',
     timestamp: new Date().toISOString()
   });
 });
