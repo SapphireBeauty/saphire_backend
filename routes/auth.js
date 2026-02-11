@@ -39,8 +39,12 @@ router.post('/register', async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Register error:', error);
-    res.status(500).json({ message: 'Server error' });
+    console.error('Register detailed error:', error);
+    res.status(500).json({ 
+      message: 'Server error during registration',
+      error: error.message,
+      code: error.code // Log DB error codes like ETIMEDOUT or duplicate entry
+    });
   }
 });
 
